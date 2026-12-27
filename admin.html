@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>admin — ÁTRIO clube de trabalho</title>
+<style>
+:root{--papel:#ffffff;--tinta:#000000;--barro:#000000;--verde:#000000}
+*{box-sizing:border-box;border-radius:0!important}
+body{font-family:Archivo,system-ui,sans-serif;background:var(--papel);color:var(--tinta);margin:0;padding:22px 16px 60px;max-width:820px;margin:auto}
+h1{font-weight:900;text-transform:uppercase;letter-spacing:-.02em;font-size:34px;margin:6px 0}
+h2{font-weight:900;text-transform:uppercase;margin:38px 0 6px;border-top:3px solid var(--tinta);padding-top:12px;font-size:22px}
+label{display:block;font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.13em;text-transform:uppercase;margin:16px 0 6px;color:var(--barro)}
+input,textarea,select{width:100%;padding:12px 14px;border:1px solid var(--tinta);font-size:15px;background:#ffffff;font-family:inherit}
+button{background:var(--tinta);color:var(--papel);border:1px solid var(--tinta);padding:14px 26px;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;margin:22px 8px 0 0}
+button:hover{background:var(--barro)}
+button.claro{background:transparent;color:var(--tinta)}
+button.pequeno{padding:9px 16px;margin:8px 6px 0 0}
+img.prev{width:150px;height:105px;object-fit:contain;background:#000;border:1px solid var(--tinta);background:#ddd}
+img.logoPrev{width:auto;height:56px;object-fit:contain;background:var(--tinta);padding:8px}
+.nota{border:1px solid var(--tinta);background:#ffffff;padding:14px 16px;line-height:1.55}
+.cartao{background:#ffffff;border:1px solid var(--tinta);padding:14px 16px;margin:10px 0;line-height:1.6}
+#ok{color:var(--verde);font-weight:700}
+.fotoBloco{display:inline-block;vertical-align:top;margin:0 10px 14px 0;width:160px}
+.fotoBloco span{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--barro);display:block;margin:6px 0}
+p.ajuda{font-size:13px;opacity:.75;margin:4px 0}
+</style></head><body>
+<p style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--barro)">ÁTRIO — gestão da casa</p>
+<h1>Admin</h1>
+<p class="nota">Edite <b>tudo</b> aqui: logo, hero, secções e textos, fotos sempre por ficheiro,
+espaços, planos e preços, programa, testemunhos, taxas, WhatsApp e contactos.
+Em baixo: reservas/visitas, clientes/membros e chat. Carregue em <b>guardar tudo</b>.</p>
+
+<h2>Logo (por ficheiro)</h2>
+<div id="logoBloco"></div>
+<input type="file" accept="image/*" onchange="trocarLogo(this)">
+<button class="claro pequeno" onclick="tirarLogo()">voltar ao nome escrito</button>
+
+<div id="campos"></div>
+
+<h2>Fotos do site (por ficheiro)</h2>
+<p class="ajuda">Hero, espaços, planos, programa e arquivo usam estas fotos, nesta ordem (nº 1–14).</p>
+<div id="fotos"></div>
+
+<h2>Espaços</h2><p class="ajuda">Um por linha: nome | texto | preço MT | unidade | nº da foto (1–14) | detalhe1; detalhe2</p>
+<textarea id="espacos" rows="6"></textarea>
+<h2>Planos e preços (MT / mês)</h2><p class="ajuda">Um por linha: nome | acesso | preço | texto | nº da foto | detalhe1; detalhe2 | destaque (sim/não)</p>
+<textarea id="planos" rows="5"></textarea>
+<h2>Programa</h2><p class="ajuda">Um por linha: dia | hora | nome | texto | preço MT (0 = membros) | unidade | nº da foto | detalhe1; detalhe2</p>
+<textarea id="programa" rows="5"></textarea>
+<h2>Testemunhos</h2><p class="ajuda">Um por linha: texto | nome</p>
+<textarea id="testemunhos" rows="4"></textarea>
+
+<button onclick="guardar()">guardar tudo</button>
+<button class="claro" onclick="repor()">repor original</button>
+<a href="index.html"><button class="claro" type="button">ver o site</button></a>
+<button class="claro" type="button" onclick="adminSair()">sair do admin</button>
+<p id="ok"></p>
+
+<h2>Reservas e visitas</h2><div id="reservas"></div>
+<h2>Clientes e membros</h2>
+<p class="ajuda">Adicionar à mão: nome | contacto | plano</p>
+<input id="novoCliente" placeholder="ex.: Ana Mário | 84 123 4567 | Plano GALERIA">
+<button class="pequeno" onclick="adicionarCliente()">adicionar cliente</button>
+<div id="clientes"></div>
+<h2>Chat</h2><div id="chat"></div>
+<input id="resposta" placeholder="Responder como a casa…">
+<button class="pequeno" onclick="responder()">enviar resposta</button>
+
+<script src="a1.js"></script><script src="a2.js"></script><script src="a3.js"></script><script src="a4.js"></script><script src="data.js"></script>
+<script>
+const TEXTOS = [
+ ["marca","nome da marca"],["marcaSub","subtítulo da marca"],
+ ["heroTitulo2","hero — título linha 2"],
+ ["heroBotao","hero — botão"],
+  ["manifestoKicker","a casa — linha pequena"],["manifesto","a casa — manifesto"],
+ ["espacosKicker","espaços — linha pequena"],["espacosTitulo","espaços — título"],
+ ["planosKicker","membros — linha pequena"],["planosTitulo","membros — título"],["planosNota","membros — nota ({inscricao} = taxa)"],
+ ["programaKicker","programa — linha pequena"],["programaTitulo","programa — título"],
+ 
+ ["visitaKicker","visita — linha pequena"],["visitaTitulo","visita — título"],["visitaBotao","visita — botão"],
+ ["chatTitulo","chat — título"],
+ ["taxaInscricao","taxa de inscrição de membro (MT)"],
+ ["whatsapp","WhatsApp (258 + número, só dígitos)"],["telefone","telefone"],["email","email"],
+ ["morada","morada (só zona/bairro)"],["horarios","horários"],["rodape","linha do rodapé"]
+];
+let D = atrioDados();
+const esc = s => String(s ?? "").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+const $ = id => document.getElementById(id);
+$("campos").innerHTML = "<h2>Textos do site</h2>" + TEXTOS.map(([k,r]) =>
+  `<label>${r}</label><input id="f_${k}" value="${esc(D[k])}">`).join("");
+
+function mostrarLogo(){
+  $("logoBloco").innerHTML = D.logo ? `<img class="logoPrev" src="${D.logo}" alt="logo">` : "<p class='ajuda'>Sem logo — o site mostra o nome escrito.</p>";
+}
+mostrarLogo();
+function lerFicheiro(input, cb){
+  const f = input.files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement("canvas");
+    const escala = Math.min(1, 1400 / Math.max(img.width, img.height));
+    c.width = Math.round(img.width * escala); c.height = Math.round(img.height * escala);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    cb(c.toDataURL("image/jpeg", .82));
+  };
+  img.src = URL.createObjectURL(f);
+}
+function trocarLogo(input){ lerFicheiro(input, url => { D.logo = url; mostrarLogo(); }); }
+function tirarLogo(){ D.logo = ""; mostrarLogo(); }
+
+function mostrarFotos(){
+  $("fotos").innerHTML = D.fotos.map((f,i) => `
+    <div class="fotoBloco"><img class="prev" src="${f}" alt="foto ${i+1}"><span>foto ${i+1}</span>
+    <input type="file" accept="image/*" onchange="trocarFoto(${i},this)"></div>`).join("");
+}
+mostrarFotos();
+function trocarFoto(i, input){ lerFicheiro(input, url => { D.fotos[i] = url; mostrarFotos(); }); }
+
+const linhaEspaco = e => [e.nome, e.texto, e.preco, e.unidade, e.foto+1, (e.detalhes||[]).join("; ")].join(" | ");
+const linhaPlano = p => [p.nome, p.acesso, p.preco, p.texto, p.foto+1, (p.detalhes||[]).join("; "), p.destaque?"sim":"não"].join(" | ");
+const linhaPrograma = e => [e.dia, e.hora, e.nome, e.texto, e.preco, e.unidade, e.foto+1, (e.detalhes||[]).join("; ")].join(" | ");
+$("espacos").value = D.espacos.map(linhaEspaco).join("\n");
+$("planos").value = D.planos.map(linhaPlano).join("\n");
+$("programa").value = D.programa.map(linhaPrograma).join("\n");
+$("testemunhos").value = D.testemunhos.map(t => t.texto + " | " + t.nome).join("\n");
+
+const partes = l => l.split("|").map(s => s.trim());
+const dets = s => (s||"").split(";").map(x=>x.trim()).filter(Boolean);
+function guardar(){
+  TEXTOS.forEach(([k]) => { D[k] = $("f_"+k).value; });
+  D.taxaInscricao = Number(D.taxaInscricao)||0;
+  D.espacos = $("espacos").value.split("\n").filter(l=>l.trim()).map(l => { const p=partes(l);
+    return {nome:p[0], texto:p[1]||"", preco:Number(p[2])||0, unidade:p[3]||"/ mês", foto:Math.min(Math.max((Number(p[4])||1)-1,0),D.fotos.length-1),  detalhes:dets(p[5])}; });
+  D.planos = $("planos").value.split("\n").filter(l=>l.trim()).map(l => { const p=partes(l);
+    return {nome:p[0], acesso:p[1]||"", preco:Number(p[2])||0, texto:p[3]||"", foto:Math.min(Math.max((Number(p[4])||1)-1,0),D.fotos.length-1),  detalhes:dets(p[5]), destaque:/sim/i.test(p[6]||"")}; });
+  D.programa = $("programa").value.split("\n").filter(l=>l.trim()).map(l => { const p=partes(l);
+    return {dia:p[0], hora:p[1]||"", nome:p[2]||"", texto:p[3]||"", preco:Number(p[4])||0, unidade:p[5]||"", foto:Math.min(Math.max((Number(p[6])||1)-1,0),D.fotos.length-1), detalhes:dets(p[7])}; });
+  D.testemunhos = $("testemunhos").value.split("\n").filter(l=>l.trim()).map(l => { const p=partes(l);
+    return {texto:p[0], nome:p[1]||""}; });
+  try {
+    const guardarD = Object.assign({}, D, {fotos: D.fotos.map((f,i) => f === ATRIO_PADRAO.fotos[i] ? null : f)});
+    localStorage.setItem("atrio-site-v4", JSON.stringify(guardarD));
+    $("ok").textContent = "Guardado ✓ Abra o site para ver.";
+  } catch(e){ $("ok").textContent = "Não coube no aparelho — use fotos mais leves."; }
+}
+function repor(){
+  if (!confirm("Repor o site original? Perde as suas edições.")) return;
+  localStorage.removeItem("atrio-site-v4"); location.reload();
+}
+
+/* reservas / clientes / chat */
+function mostrarReservas(){
+  const lista = JSON.parse(localStorage.getItem("atrio-reservas") || "[]");
+  $("reservas").innerHTML = lista.length ? lista.map((r,i) => `
+    <div class="cartao"><b>${esc(r.nome)}</b> · ${esc(r.telefone||r.contacto||"")}<br>
+    ${esc(r.tipo||r.interesse||"")}${(r.dia||r.data) ? " · " + esc(r.dia||r.data) : ""} · estado: <b>${esc(r.estado||"novo")}</b>
+    ${r.mensagem ? "<br>" + esc(r.mensagem) : ""}
+    <br><button class="pequeno" onclick="estadoReserva(${i},'confirmada')">confirmar</button>
+    <button class="claro pequeno" onclick="estadoReserva(${i},'cancelada')">cancelar</button></div>`).join("")
+    : "<p class='ajuda'>Ainda sem reservas nem visitas.</p>";
+}
+function estadoReserva(i, estado){
+  const lista = JSON.parse(localStorage.getItem("atrio-reservas") || "[]");
+  lista[i].estado = estado;
+  localStorage.setItem("atrio-reservas", JSON.stringify(lista));
+  mostrarReservas();
+}
+function mostrarClientes(){
+  const lista = JSON.parse(localStorage.getItem("atrio-clientes") || "[]");
+  $("clientes").innerHTML = lista.length ? lista.map((c,i) => `
+    <div class="cartao"><b>${esc(c.nome)}</b> · ${esc(c.telefone||c.contacto||"")}${c.plano ? " · " + esc(c.plano) : ""}
+    <br><button class="claro pequeno" onclick="apagarCliente(${i})">remover</button></div>`).join("")
+    : "<p class='ajuda'>Ainda sem clientes. Entram sozinhos das reservas e do chat.</p>";
+}
+function adicionarCliente(){
+  const p = partes($("novoCliente").value);
+  if (!p[0]) return;
+  const lista = JSON.parse(localStorage.getItem("atrio-clientes") || "[]");
+  lista.unshift({nome:p[0], contacto:p[1]||"", plano:p[2]||""});
+  localStorage.setItem("atrio-clientes", JSON.stringify(lista));
+  $("novoCliente").value = ""; mostrarClientes();
+}
+function apagarCliente(i){
+  const lista = JSON.parse(localStorage.getItem("atrio-clientes") || "[]");
+  lista.splice(i,1);
+  localStorage.setItem("atrio-clientes", JSON.stringify(lista));
+  mostrarClientes();
+}
+function mostrarChat(){
+  const msgs = JSON.parse(localStorage.getItem("atrio-chat") || "[]");
+  $("chat").innerHTML = msgs.length ? msgs.map(m =>
+    `<div class="cartao"><b>${m.de==="casa"?"Casa":"Visitante"}:</b> ${esc(m.texto||m.pergunta||"")}</div>`).join("")
+    : "<p class='ajuda'>Ainda sem mensagens.</p>";
+}
+function responder(){
+  const texto = $("resposta").value.trim(); if (!texto) return;
+  const msgs = JSON.parse(localStorage.getItem("atrio-chat") || "[]");
+  msgs.push({de:"casa", texto});
+  localStorage.setItem("atrio-chat", JSON.stringify(msgs));
+  $("resposta").value = ""; mostrarChat();
+}
+mostrarReservas(); mostrarClientes(); mostrarChat();
+</script>
+
+<!-- login do admin: regra única dos 10 sites — senha inicial admin123, editável no admin -->
+<div id="loginGate" style="position:fixed;inset:0;z-index:99;background:#ffffff;color:#000000;display:flex;align-items:center;justify-content:center;padding:24px;font-family:inherit">
+ <form id="loginForm" style="width:100%;max-width:340px">
+  <p style="font-size:11px;letter-spacing:.3em;text-transform:uppercase;opacity:.7">ÁTRIO — admin</p>
+  <h2 style="border:0;padding:0;margin:10px 0 6px;font-size:26px">Entrar</h2>
+  <p style="font-size:14px;line-height:1.6;opacity:.8">Senha inicial: admin123. Pode mudá-la dentro do admin.</p>
+  <label>Senha</label>
+  <input id="loginPass" type="password" autocomplete="current-password" required style="width:100%;padding:14px;font-size:16px;margin-top:6px;background:transparent;color:#000000;border:1px solid #000000">
+  <p id="loginErro" style="color:#c0392b;font-size:14px;min-height:20px;margin-top:10px"></p>
+  <button type="submit" style="width:100%;background:#000000;color:#fff;border:1px solid #000000;padding:15px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;cursor:pointer">Entrar</button>
+  <p style="margin-top:18px"><a href="index.html" style="font-size:13px;color:#000000">← ver o site</a></p>
+ </form>
+</div>
+<script>
+(function(){
+ const SK='atrio_admin',gate=document.getElementById('loginGate');
+ window.adminSair=function(){sessionStorage.removeItem(SK);location.reload();};
+ // campo editável da senha, no fim do admin
+ const card=document.createElement('div');
+ card.innerHTML='<h2 style="font-size:22px;margin:28px 0 8px">Acesso ao admin</h2><label>Senha do admin</label><input id="novaSenhaAdmin" type="password" autocomplete="new-password" style="width:100%;padding:14px;font-size:16px;margin:6px 0"><button type="button" id="guardarSenhaAdmin" style="padding:13px 22px;cursor:pointer">Guardar senha</button> <button type="button" onclick="adminSair()" style="padding:13px 22px;cursor:pointer">Sair</button><p id="senhaAdminOk" style="font-size:14px;margin-top:8px"></p>';
+ document.body.appendChild(card);
+ document.getElementById('guardarSenhaAdmin').onclick=function(){
+  const v=document.getElementById('novaSenhaAdmin').value.trim();
+  if(v.length<4){document.getElementById('senhaAdminOk').textContent='Senha demasiado curta (mínimo 4).';return}
+  D.adminPass=v; guardar();
+  document.getElementById('novaSenhaAdmin').value='';
+  document.getElementById('senhaAdminOk').textContent='Senha guardada. Use-a na próxima entrada.';};
+ if(sessionStorage.getItem(SK)==='1'){gate.remove();return}
+ document.body.style.overflow='hidden';
+ document.getElementById('loginForm').onsubmit=function(e){e.preventDefault();
+  if(document.getElementById('loginPass').value===((typeof D!=='undefined'&&D.adminPass)||'admin123')){sessionStorage.setItem(SK,'1');gate.remove();document.body.style.overflow='';}
+  else{document.getElementById('loginErro').textContent='Senha errada. Tente outra vez.';document.getElementById('loginPass').select();}};
+})();
+</script>
+</body></html>
