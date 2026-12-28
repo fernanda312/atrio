@@ -152,8 +152,14 @@ $('hero').innerHTML=heroFotos.map((f,i)=>'<div class="foto'+(i?'':' on')+'"><img
  +'<div class="dentro"><h1>'+esc(D.marca)+'</h1><div class="frase">'+esc(D.heroTitulo2)+'</div><a class="btn" href="#visita">'+esc(D.heroBotao)+'</a></div>';
 let hi=0;setInterval(()=>{const fs=document.querySelectorAll('.hero .foto');fs[hi].classList.remove('on');hi=(hi+1)%fs.length;fs[hi].classList.add('on')},5200);
 $('intro').innerHTML='<div class="k">'+esc(D.manifestoKicker)+'</div><p>'+esc(D.manifesto)+'</p>';
-$('espacos').innerHTML='<div class="cab rev"><div class="k">'+esc(D.espacosKicker)+'</div><h2>'+esc(D.espacosTitulo)+'</h2></div>'
- +D.espacos.map((e,i)=>'<article class="cap rev" onclick="detalhe(\'espaco\','+i+')">'+media(e)+'<span class="mais">+</span><div class="veu"><span class="num">0'+(i+1)+' — Espaço</span><h3>'+esc(e.nome)+'</h3><span class="preco">desde '+mt(e.preco)+' '+esc(e.unidade)+'</span></div></article>').join('');
+const catNome=id=>((D.categorias||[]).find(c=>c.id===id)||{}).name||'';
+let catFiltro='todos';
+function renderEspacos(){const lista=D.espacos.map((e,i)=>({e,i})).filter(x=>catFiltro==='todos'||x.e.cat===catFiltro);
+ $('espacos').innerHTML='<div class="cab rev"><div class="k">'+esc(D.espacosKicker)+'</div><h2>'+esc(D.espacosTitulo)+'</h2></div>'
+ +'<div style="display:flex;gap:8px;overflow-x:auto;padding:0 0 18px;scrollbar-width:none">'+[{id:'todos',name:'Todos'},...(D.categorias||[])].map(c=>'<button data-cat="'+esc(c.id)+'" style="flex:0 0 auto;padding:9px 16px;border:1px solid #000;background:'+(catFiltro===c.id?'#000':'transparent')+';color:'+(catFiltro===c.id?'#fff':'#000')+';font:inherit;font-size:13px;cursor:pointer">'+esc(c.name)+'</button>').join('')+'</div>'
+ +lista.map(({e,i})=>'<article class="cap rev on" onclick="detalhe(\'espaco\','+i+')">'+media(e)+'<span class="mais">+</span><div class="veu"><span class="num">0'+(i+1)+' — '+(catNome(e.cat)?esc(catNome(e.cat)):'Espaço')+'</span><h3>'+esc(e.nome)+'</h3><span class="preco">desde '+mt(e.preco)+' '+esc(e.unidade)+'</span></div></article>').join('');
+ document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{catFiltro=b.dataset.cat;renderEspacos()});}
+renderEspacos();
 $('planos').innerHTML='<div class="k rev">'+esc(D.planosKicker)+'</div><h2 class="rev">'+esc(D.planosTitulo)+'</h2><p class="nota rev">'+esc(D.planosNota.replace('{inscricao}',Number(D.taxaInscricao).toLocaleString('pt-PT')))+'</p>'
  +D.planos.map((p,i)=>'<article class="plano rev" onclick="this.classList.toggle(\'aberto\')"><div class="linha"><h3>'+esc(p.nome)+(p.destaque?'<span class="selo">O mais escolhido</span>':'')+'</h3><span class="valor">'+mt(p.preco)+' <small>/ mês</small></span></div><div class="acesso">'+esc(p.acesso)+'</div><div class="det">'+('<img src="'+fotoDe(p)+'" alt="'+esc(p.nome)+'">')+'<p>'+esc(p.texto)+'</p><ul>'+p.detalhes.map(d=>'<li>'+esc(d)+'</li>').join('')+'</ul><button class="btn" onclick="event.stopPropagation();pedir(\'Plano '+esc(p.nome)+'\')">Quero ser '+esc(p.nome.toLowerCase())+'</button></div></article>').join('');
 $('programa').innerHTML='<div class="k rev">'+esc(D.programaKicker)+'</div><h2 class="rev">'+esc(D.programaTitulo)+'</h2>'
@@ -166,9 +172,9 @@ $('visita').innerHTML='<div class="k rev">'+esc(D.visitaKicker)+'</div><h2 class
  +'<label>Dia preferido</label><input id="vDia" type="date"><label>Mensagem</label><textarea id="vMsg" rows="3"></textarea>'
  +'<button class="btn" onclick="enviarVisita()">'+esc(D.visitaBotao)+'</button><p id="okVisita"></p>';
 $('chat').innerHTML='<div class="k rev">Chat</div><h2 class="rev">'+esc(D.chatTitulo)+'</h2><div id="chatLog">Olá. Pergunte por planos, espaços ou visitas.</div><div class="row"><input id="chatIn" placeholder="Escreva a sua pergunta" onkeydown="if(event.key===\'Enter\')falar()"><button class="btn preto" onclick="falar()">Enviar</button></div>';
-$('rodape').innerHTML='<div class="k">'+esc(D.marcaSub)+'</div><div class="grande">'+esc(D.marca)+'</div><p>'+esc(D.morada)+'<br>'+esc(D.horarios)+'<br>'+esc(D.telefone)+' · '+esc(D.email)+'<br>'+esc(D.rodape)+'<br><a href="admin.html">admin</a></p>';
+$('rodape').innerHTML='<div class="k">'+esc(D.marcaSub)+'</div><div class="grande">'+esc(D.marca)+'</div><p>'+esc(D.morada)+(D.cidade?' · '+esc(D.cidade):'')+'<br>'+esc(D.horarios)+'<br>'+esc(D.telefone)+' · '+esc(D.email)+'<br>'+esc(D.rodape)+'<br><a href="admin.html">admin</a></p>';
 function detalhe(tipo,i){const e=(tipo==='espaco'?D.espacos:D.programa)[i];
- $('folha').innerHTML='<div class="topo">'+media(e)+'<button class="x" onclick="fechar()">×</button></div><div class="corpo"><div class="k">'+(tipo==='espaco'?'Espaço':'Programa')+'</div><h3>'+esc(e.nome)+'</h3><p>'+esc(e.texto)+'</p><div class="preco">'+(e.preco?mt(e.preco)+' <small>'+esc(e.unidade)+'</small>':'Membros')+'</div><ul>'+(e.detalhes||[]).map(d=>'<li>'+esc(d)+'</li>').join('')+'</ul><button class="btn preto" onclick="pedir(\''+esc(e.nome)+'\')">Reservar</button></div>';
+ $('folha').innerHTML='<div class="topo">'+media(e)+'<button class="x" onclick="fechar()">×</button></div><div class="corpo"><div class="k">'+(catNome(e.cat)||(tipo==='espaco'?'Espaço':'Programa'))+'</div><h3>'+esc(e.nome)+'</h3><p>'+esc(e.texto)+'</p><div class="preco">'+(e.preco?mt(e.preco)+' <small>'+esc(e.unidade)+'</small>':'Membros')+'</div><ul>'+(e.detalhes||[]).map(d=>'<li>'+esc(d)+'</li>').join('')+'</ul><button class="btn preto" onclick="pedir(\''+esc(e.nome)+'\')">Reservar</button></div>';
  $('modal').classList.add('aberto');document.body.style.overflow='hidden'}
 function fechar(){$('modal').classList.remove('aberto');document.body.style.overflow=''}
 function pedir(oque){fechar();const sel=$('vTipo');sel.value=[...sel.options].some(o=>o.value===oque)?oque:'Visita à casa';$('vMsg').value='Quero: '+oque;document.querySelector('#visita').scrollIntoView({behavior:'smooth'})}
@@ -176,10 +182,10 @@ function guardar(k,v){const a=JSON.parse(localStorage.getItem(k)||'[]');a.push(v
 function enviarVisita(){const nome=$('vNome').value.trim(),tel=$('vTel').value.trim();
  if(!nome||!tel){$('okVisita').textContent='Ponha o nome e o telefone para a casa responder.';return}
  const r={nome,telefone:tel,tipo:$('vTipo').value,dia:$('vDia').value,mensagem:$('vMsg').value,data:new Date().toISOString(),estado:'novo'};
- guardar('atrio-reservas',r);guardar('atrio-clientes',{nome,telefone:tel,data:r.data});
- $('okVisita').textContent='Pedido guardado, '+nome+'. A abrir o WhatsApp da casa…';
+ guardar('atrio-reservas',r);
+ try{const cs=JSON.parse(localStorage.getItem('atrio-clientes')||'[]');if(!cs.some(c=>(c.telefone||c.contacto)===tel))guardar('atrio-clientes',{nome,telefone:tel,data:r.data})}catch(e){guardar('atrio-clientes',{nome,telefone:tel,data:r.data})}
  const txt=encodeURIComponent('Olá '+D.marca+', sou '+nome+'. Quero: '+r.tipo+(r.dia?' no dia '+r.dia:'')+'. '+r.mensagem);
- setTimeout(()=>location.href='https://wa.me/'+D.whatsapp+'?text='+txt,700)}
+ $('okVisita').innerHTML='Pedido registado, '+esc(nome)+'. A casa confirma pelo telefone '+esc(tel)+'.<br><button class="btn" style="margin-top:16px" onclick="document.querySelector(\'#chat\').scrollIntoView({behavior:\'smooth\'});document.getElementById(\'chatIn\').value=\'Olá, acabei de registar um pedido de visita.\';document.getElementById(\'chatIn\').focus()">Falar no chat</button> <a class="btn" style="margin-top:16px;display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/'+esc(D.whatsapp)+'?text='+txt+'">Confirmar no WhatsApp</a>';}
 function falar(){const q=$('chatIn').value.trim();if(!q)return;$('chatIn').value='';
  guardar('atrio-chat',{de:'eu',texto:q,pergunta:q,data:new Date().toISOString()});
  const s=q.toLowerCase();let r='A casa responde já no WhatsApp '+D.telefone+'. Planos desde '+mt(D.planos[0].preco)+'/mês e a primeira visita é gratuita, com marcação.';
@@ -188,7 +194,7 @@ function falar(){const q=$('chatIn').value.trim();if(!q)return;$('chatIn').value
  else if(/onde|morada|local/.test(s))r='Estamos na '+D.morada+'. '+D.horarios+'.';
  else if(/podcast|evento|programa|talk/.test(s))r=D.programa.map(e=>e.dia+' '+e.hora+' '+e.nome).join(' · ')+'.';
  $('chatLog').innerHTML+='<br><br><b>Você:</b> '+esc(q)+'<br><b>'+esc(D.marca)+':</b> '+esc(r)}
-try{JSON.parse(localStorage.getItem('atrio-chat')||'[]').filter(m=>m.de==='casa').forEach(m=>{$('chatLog').innerHTML+='<br><br><b>'+esc(D.marca)+':</b> '+esc(m.texto)})}catch(e){}
+try{JSON.parse(localStorage.getItem('atrio-chat')||'[]').forEach(m=>{$('chatLog').innerHTML+='<br><br><b>'+(m.de==='casa'?esc(D.marca):'Você')+':</b> '+esc(m.texto||m.pergunta||'')})}catch(e){}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){fechar();menu(false)}});
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on')}),{threshold:.12});
 document.querySelectorAll('.rev').forEach(el=>io.observe(el));

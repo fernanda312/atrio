@@ -39,12 +39,27 @@ Em baixo: reservas/visitas, clientes/membros e chat. Carregue em <b>guardar tudo
 <h2>Fotos do site (por ficheiro)</h2>
 <p class="ajuda">Hero, espaços, planos, programa e arquivo usam estas fotos, nesta ordem (nº 1–14).</p>
 <div id="fotos"></div>
+<label>adicionar foto ao site (por ficheiro)</label>
+<input type="file" accept="image/*" onchange="adicionarFoto(this)">
 
-<h2>Espaços</h2><p class="ajuda">Um por linha: nome | texto | preço MT | unidade | nº da foto (1–14) | detalhe1; detalhe2</p>
+<h2>Categorias</h2><p class="ajuda">Crie, renomeie ou apague. Atribua no fim de cada linha de espaços/planos/programa: | categoria (nome).</p>
+<div id="categorias"></div>
+<button class="claro pequeno" onclick="adicionarCategoria()">+ nova categoria</button>
+
+<h2>Vídeo do atelier (por ficheiro)</h2>
+<input type="file" accept="video/*" onchange="trocarVideo(this)">
+<label>capa do vídeo (por ficheiro)</label>
+<input type="file" accept="image/*" onchange="trocarPoster(this)">
+<p class="ajuda" id="videoEstado"></p>
+
+<h2>Legendas das fotos</h2><p class="ajuda">Uma por linha.</p>
+<textarea id="legendas" rows="3"></textarea>
+
+<h2>Espaços</h2><p class="ajuda">Um por linha: nome | texto | preço MT | unidade | nº da foto | detalhe1; detalhe2 | categoria</p>
 <textarea id="espacos" rows="6"></textarea>
-<h2>Planos e preços (MT / mês)</h2><p class="ajuda">Um por linha: nome | acesso | preço | texto | nº da foto | detalhe1; detalhe2 | destaque (sim/não)</p>
+<h2>Planos e preços (MT / mês)</h2><p class="ajuda">Um por linha: nome | acesso | preço | texto | nº da foto | detalhe1; detalhe2 | destaque (sim/não) | categoria</p>
 <textarea id="planos" rows="5"></textarea>
-<h2>Programa</h2><p class="ajuda">Um por linha: dia | hora | nome | texto | preço MT (0 = membros) | unidade | nº da foto | detalhe1; detalhe2</p>
+<h2>Programa</h2><p class="ajuda">Um por linha: dia | hora | nome | texto | preço MT (0 = membros) | unidade | nº da foto | detalhe1; detalhe2 | categoria</p>
 <textarea id="programa" rows="5"></textarea>
 <h2>Testemunhos</h2><p class="ajuda">Um por linha: texto | nome</p>
 <textarea id="testemunhos" rows="4"></textarea>
@@ -68,7 +83,7 @@ Em baixo: reservas/visitas, clientes/membros e chat. Carregue em <b>guardar tudo
 <script src="a1.js"></script><script src="a2.js"></script><script src="a3.js"></script><script src="a4.js"></script><script src="data.js"></script>
 <script>
 const TEXTOS = [
- ["marca","nome da marca"],["marcaSub","subtítulo da marca"],
+ ["marca","nome da marca"],["marcaSub","subtítulo da marca"],["heroKicker","hero — linha pequena"],["heroTitulo1","hero — título linha 1"],["heroTexto","hero — texto"],["faixa","faixa a correr"],["galeriaKicker","arquivo — linha pequena"],["galeriaTitulo","arquivo — título"],["taxaVisita","taxa de visita (MT)"],["cidade","cidade"],
  ["heroTitulo2","hero — título linha 2"],
  ["heroBotao","hero — botão"],
   ["manifestoKicker","a casa — linha pequena"],["manifesto","a casa — manifesto"],
@@ -113,27 +128,42 @@ function mostrarFotos(){
     <input type="file" accept="image/*" onchange="trocarFoto(${i},this)"></div>`).join("");
 }
 mostrarFotos();
+function adicionarFoto(input){lerFicheiro(input,url=>{D.fotos.push(url);mostrarFotos();});}
 function trocarFoto(i, input){ lerFicheiro(input, url => { D.fotos[i] = url; mostrarFotos(); }); }
 
-const linhaEspaco = e => [e.nome, e.texto, e.preco, e.unidade, e.foto+1, (e.detalhes||[]).join("; ")].join(" | ");
-const linhaPlano = p => [p.nome, p.acesso, p.preco, p.texto, p.foto+1, (p.detalhes||[]).join("; "), p.destaque?"sim":"não"].join(" | ");
-const linhaPrograma = e => [e.dia, e.hora, e.nome, e.texto, e.preco, e.unidade, e.foto+1, (e.detalhes||[]).join("; ")].join(" | ");
+const catNomeAdmin=id=>((D.categorias||[]).find(c=>c.id===id)||{}).name||"";
+const catIdAdmin=nome=>{const c=(D.categorias||[]).find(c=>c.name.toLowerCase()===(nome||"").trim().toLowerCase());return c?c.id:((D.categorias[0]||{}).id||"")};
+function mostrarCategorias(){
+ $("categorias").innerHTML=(D.categorias||[]).map((c,i)=>`<div style="display:flex;gap:8px;align-items:end"><div style="flex:1"><label>categoria ${i+1}</label><input value="${esc(c.name)}" onchange="D.categorias[${i}].name=this.value"></div><button class="claro pequeno" onclick="apagarCategoria(${i})">apagar</button></div>`).join("");
+}
+function adicionarCategoria(){D.categorias=D.categorias||[];D.categorias.push({id:"cat"+Date.now(),name:"Nova categoria"});mostrarCategorias();}
+function apagarCategoria(i){const c=D.categorias.splice(i,1)[0];const fb=(D.categorias[0]||{}).id||"";[...D.espacos,...D.planos,...D.programa].forEach(x=>{if(x.cat===c.id)x.cat=fb});mostrarCategorias();refrescarLinhas();}
+function trocarVideo(input){const f=input.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{D.videoAtelier=r.result;$("videoEstado").textContent="Vídeo carregado — carregue em guardar tudo."};r.readAsDataURL(f);}
+function trocarPoster(input){lerFicheiro(input,url=>{D.posterAtelier=url;$("videoEstado").textContent="Capa carregada — carregue em guardar tudo."});}
+mostrarCategorias();
+$("legendas").value=(D.legendas||[]).join("\n");
+if(D.videoAtelier)$("videoEstado").textContent="Já há um vídeo do atelier guardado.";
+const linhaEspaco = e => [e.nome, e.texto, e.preco, e.unidade, e.foto+1, (e.detalhes||[]).join("; "), catNomeAdmin(e.cat)].join(" | ");
+const linhaPlano = p => [p.nome, p.acesso, p.preco, p.texto, p.foto+1, (p.detalhes||[]).join("; "), p.destaque?"sim":"não", catNomeAdmin(p.cat)].join(" | ");
+const linhaPrograma = e => [e.dia, e.hora, e.nome, e.texto, e.preco, e.unidade, e.foto+1, (e.detalhes||[]).join("; "), catNomeAdmin(e.cat)].join(" | ");
 $("espacos").value = D.espacos.map(linhaEspaco).join("\n");
 $("planos").value = D.planos.map(linhaPlano).join("\n");
 $("programa").value = D.programa.map(linhaPrograma).join("\n");
+function refrescarLinhas(){$("espacos").value=D.espacos.map(linhaEspaco).join("\n");$("planos").value=D.planos.map(linhaPlano).join("\n");$("programa").value=D.programa.map(linhaPrograma).join("\n");}
 $("testemunhos").value = D.testemunhos.map(t => t.texto + " | " + t.nome).join("\n");
 
 const partes = l => l.split("|").map(s => s.trim());
 const dets = s => (s||"").split(";").map(x=>x.trim()).filter(Boolean);
 function guardar(){
   TEXTOS.forEach(([k]) => { D[k] = $("f_"+k).value; });
-  D.taxaInscricao = Number(D.taxaInscricao)||0;
+  D.taxaInscricao = Number(D.taxaInscricao)||0; D.taxaVisita = Number(D.taxaVisita)||0;
+  D.legendas = $("legendas").value.split("\n").map(s=>s.trim()).filter(Boolean);
   D.espacos = $("espacos").value.split("\n").filter(l=>l.trim()).map(l => { const p=partes(l);
-    return {nome:p[0], texto:p[1]||"", preco:Number(p[2])||0, unidade:p[3]||"/ mês", foto:Math.min(Math.max((Number(p[4])||1)-1,0),D.fotos.length-1),  detalhes:dets(p[5])}; });
+    return {nome:p[0], texto:p[1]||"", preco:Number(p[2])||0, unidade:p[3]||"/ mês", foto:Math.min(Math.max((Number(p[4])||1)-1,0),D.fotos.length-1),  detalhes:dets(p[5]), cat:catIdAdmin(p[6])}; });
   D.planos = $("planos").value.split("\n").filter(l=>l.trim()).map(l => { const p=partes(l);
-    return {nome:p[0], acesso:p[1]||"", preco:Number(p[2])||0, texto:p[3]||"", foto:Math.min(Math.max((Number(p[4])||1)-1,0),D.fotos.length-1),  detalhes:dets(p[5]), destaque:/sim/i.test(p[6]||"")}; });
+    return {nome:p[0], acesso:p[1]||"", preco:Number(p[2])||0, texto:p[3]||"", foto:Math.min(Math.max((Number(p[4])||1)-1,0),D.fotos.length-1),  detalhes:dets(p[5]), destaque:/sim/i.test(p[6]||""), cat:catIdAdmin(p[7])}; });
   D.programa = $("programa").value.split("\n").filter(l=>l.trim()).map(l => { const p=partes(l);
-    return {dia:p[0], hora:p[1]||"", nome:p[2]||"", texto:p[3]||"", preco:Number(p[4])||0, unidade:p[5]||"", foto:Math.min(Math.max((Number(p[6])||1)-1,0),D.fotos.length-1), detalhes:dets(p[7])}; });
+    return {dia:p[0], hora:p[1]||"", nome:p[2]||"", texto:p[3]||"", preco:Number(p[4])||0, unidade:p[5]||"", foto:Math.min(Math.max((Number(p[6])||1)-1,0),D.fotos.length-1), detalhes:dets(p[7]), cat:catIdAdmin(p[8])}; });
   D.testemunhos = $("testemunhos").value.split("\n").filter(l=>l.trim()).map(l => { const p=partes(l);
     return {texto:p[0], nome:p[1]||""}; });
   try {
